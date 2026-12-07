@@ -5,17 +5,16 @@ import Container from "@/components/ui/Container";
 import { deckItems } from "@/data/deck";
 import type { DeckItem, FdeDetail } from "@/types/portfolio";
 
-/* Labels for the 7-part breakdown shown on security panels — the shape of an
- * assessment report: what was in scope, the hypothesis, the analysis, the
- * reproduction, how it was verified, the impact and the remediation. */
+/* Labels for the 7-part breakdown shown on the deep panels — the shape of a
+ * control-software development and verification write-up. */
 const FDE_ROWS: { key: keyof FdeDetail; label: string; en: string }[] = [
-  { key: "customerContext", label: "대상 · 범위", en: "TARGET" },
-  { key: "ambiguity", label: "가설", en: "HYPOTHESIS" },
-  { key: "engineering", label: "분석", en: "ANALYSIS" },
-  { key: "delivery", label: "재현 · PoC", en: "REPRODUCTION" },
-  { key: "validation", label: "검증", en: "VALIDATION" },
-  { key: "impact", label: "결과 · 영향도", en: "IMPACT" },
-  { key: "reusableLearning", label: "조치 · 개선안", en: "REMEDIATION" },
+  { key: "customerContext", label: "문제 · 목표", en: "PROBLEM" },
+  { key: "ambiguity", label: "설계 쟁점", en: "TRADE-OFF" },
+  { key: "engineering", label: "설계 · 구현", en: "DESIGN" },
+  { key: "delivery", label: "통합", en: "INTEGRATION" },
+  { key: "validation", label: "검증", en: "VERIFICATION" },
+  { key: "impact", label: "결과", en: "RESULT" },
+  { key: "reusableLearning", label: "개선 · 교훈", en: "LESSON" },
 ];
 
 function MetricChip({ item }: { item: DeckItem }) {
@@ -222,14 +221,14 @@ export default function ProjectsDeck() {
       <Container>
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            03 · Security
+            03 · Vehicle Control
           </p>
           <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-            Security Work
+            Vehicle Control &amp; Verification
           </h2>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            대상 정의 → 가설 → 분석 → 재현·PoC → 검증 → 조치까지, 보안 작업을
-            진단 보고서의 흐름으로 정리했습니다.
+          <p className="mt-2 max-w-xl break-keep text-sm text-muted">
+            문제 → 설계 쟁점 → 구현 → 통합 → 검증 → 결과까지, 차량 제어 SW
+            작업을 개발과 검증의 흐름으로 정리했습니다.
           </p>
         </Reveal>
       </Container>
@@ -241,14 +240,15 @@ export default function ProjectsDeck() {
       <Container>
         <Reveal>
           <h2 className="mt-16 text-2xl font-bold text-foreground sm:text-3xl">
-            Research & Foundation
+            Vehicle · Embedded &amp; Foundation
           </h2>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            워게임·CTF 활동과, 취약점 분석의 기반이 된 개발 경험.
+          <p className="mt-2 max-w-xl break-keep text-sm text-muted">
+            캘리브레이션·센서 모델·임베디드 제어와, 그 기반이 된 C/C++ 제품
+            개발 경험.
           </p>
         </Reveal>
 
-        <CardGroup label="Wargame · CTF" items={security} />
+        <CardGroup label="Vehicle · Embedded" items={security} />
         <CardGroup label="Engineering Foundation" items={embedded} />
 
         <div className="pb-8" />
