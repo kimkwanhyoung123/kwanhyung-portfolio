@@ -673,6 +673,125 @@ function Pentest() {
   );
 }
 
+/* ---- 12. Scenario regression harness: catalogue -> DUT -> verdict -> SQL ---- */
+function Harness() {
+  return (
+    <Base label="시나리오 기반 SIL 회귀 검증 하니스 흐름">
+      <Node x={30} y={36} w={190} h={36} label="사고 유형 템플릿 17" sub="NHTSA · Euro NCAP" />
+      <DownArrow x={125} y1={72} y2={96} />
+      <Node x={30} y={96} w={190} h={36} label="파라미터 sweep" sub="속도 · 거리 · 날씨 → 2,043" />
+      <DownArrow x={125} y1={132} y2={156} />
+      <Node x={30} y={156} w={190} h={36} label="DUT" sub="제어 스택 · IDM · BasicAgent" accent />
+      <DownArrow x={125} y1={192} y2={216} />
+      <Node x={30} y={216} w={190} h={36} label="지표 14종" sub="TTC · THW · PET · 추종 오차" />
+
+      <RightArrow y={234} x1={220} x2={262} accent />
+      <Node x={262} y={216} w={60} h={36} label="PASS" accent mono />
+      <Node x={328} y={216} w={60} h={36} label="WARN" mono />
+      <Node x={394} y={216} w={60} h={36} label="FAIL" warn mono />
+      <DownArrow x={358} y1={252} y2={282} />
+      <Node x={262} y={282} w={192} h={36} label="SQL 적재 · 회귀 비교" sub="커밋마다 · PR 게이트" />
+
+      <Node x={262} y={36} w={192} h={36} label="결정론 26 / 26" sub="Windows ↔ Linux 비트 동일" />
+      <Node x={262} y={96} w={192} h={36} label="Fault Injection" sub="결함 6종 중 4종 검출" dashed />
+      <Node x={262} y={156} w={192} h={36} label="16 워커 병렬" sub="10 h 18 m → 38.8 min" />
+      <text x="30" y="344" fontFamily={UI} fontSize="8.5" fill={DIM}>
+        결함 11건 발견 · 그중 6건은 검증 도구 자신의 결함
+      </text>
+    </Base>
+  );
+}
+
+/* ---- 13. Longitudinal pedal map: the two fitted lines from the CARLA sweep ---- */
+function PedalMap() {
+  return (
+    <Base label="CARLA 실측 종방향 페달맵 피팅">
+      {/* axes: x = pedal 0..1, y = acceleration, zero line at y=180 */}
+      <line x1="70" y1="36" x2="70" y2="330" stroke={LINE} strokeWidth="1.5" />
+      <line x1="70" y1="180" x2="440" y2="180" stroke={LINE} strokeWidth="1.5" />
+      <text x="76" y="32" fontFamily={UI} fontSize="9" fill={MUT}>
+        a [m/s²]
+      </text>
+      <text x="440" y="196" textAnchor="end" fontFamily={UI} fontSize="9" fill={MUT}>
+        pedal 0 → 1
+      </text>
+      <text x="64" y="183" textAnchor="end" fontFamily={MONO} fontSize="8.5" fill={DIM}>
+        0
+      </text>
+
+      {/* fitted throttle map, evaluated at v = 15 m/s */}
+      <line x1="192.0" y1="217.6" x2="396.0" y2="88.4" stroke={AC} strokeWidth="1.5" />
+      <text x="402.0" y="82.4" fontFamily={UI} fontSize="9" fill={AC}>
+        throttle
+      </text>
+
+      {/* fitted brake map */}
+      <line x1="90.0" y1="270.6" x2="430.0" y2="313.1" stroke={WARN} strokeWidth="1.5" />
+      <text x="430.0" y="303.1" textAnchor="end" fontFamily={UI} fontSize="9" fill={WARN}>
+        brake
+      </text>
+
+      <text x="90" y="56" fontFamily={MONO} fontSize="9" fill={TXT}>
+        a = 11.63·thr − (4.70 + 0.0036·v²)
+      </text>
+      <text x="90" y="72" fontFamily={MONO} fontSize="9" fill={TXT}>
+        a = −(4.90 + 2.30·brk)
+      </text>
+      <text x="30" y="352" fontFamily={UI} fontSize="8.5" fill={DIM}>
+        Town04 · Model 3 · 6–27 m/s · 잔차 RMS 0.48 / 0.005 m/s²
+      </text>
+    </Base>
+  );
+}
+
+/* ---- 14. C++ sensor models: throughput and the ROS 2 filter node ---- */
+function SensorFx() {
+  const rows: [string, number][] = [
+    ["range dropout", 52.4],
+    ["intensity", 61.6],
+    ["motion distortion", 387.9],
+  ];
+  return (
+    <Base label="C++ 센서 모델 처리량과 ROS 2 필터 노드">
+      <text x="30" y="40" fontFamily={UI} fontSize="10" fill={MUT}>
+        C++ 처리량 (M pts/s)
+      </text>
+      {rows.map(([name, v], i) => {
+        const y = 62 + i * 38;
+        const w = (v / 387.9) * 230;
+        return (
+          <g key={name}>
+            <text x="30" y={y + 13} fontFamily={MONO} fontSize="9.5" fill={TXT}>
+              {name}
+            </text>
+            <rect x="160" y={y} width={w} height="18" rx="3" fill={FILL} stroke={AC} strokeWidth="1.2" />
+            <text x={166 + w} y={y + 13} fontFamily={MONO} fontSize="9.5" fill={AC}>
+              {v}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x="30" y="200" fontFamily={UI} fontSize="9" fill={MUT}>
+        ROS 2
+      </text>
+      <Node x={30} y={210} w={120} label="/points_raw" mono />
+      <RightArrow y={225} x1={150} x2={186} />
+      <Node x={186} y={210} w={126} label="sensor_fx 노드" accent />
+      <RightArrow y={225} x1={312} x2={348} />
+      <Node x={348} y={210} w={106} label="/points_fx" mono />
+
+      <Node x={30} y={270} w={170} label="gtest 26 / 26 PASS" accent mono />
+      <text x="214" y="289" fontFamily={UI} fontSize="9" fill={MUT}>
+        성질 검증 · 반사율 ↑ → 드롭아웃 ↓
+      </text>
+      <text x="30" y="344" fontFamily={UI} fontSize="8.5" fill={DIM}>
+        기준 부하 128-beam 20 Hz = 5.24 M pts/s
+      </text>
+    </Base>
+  );
+}
+
 const ART: Record<string, () => React.ReactElement> = {
   pipeline: Pipeline,
   roi: Roi,
@@ -682,6 +801,9 @@ const ART: Record<string, () => React.ReactElement> = {
   opsflow: OpsFlow,
   authz: Authz,
   pentest: Pentest,
+  harness: Harness,
+  pedalmap: PedalMap,
+  sensorfx: SensorFx,
   ctf: Ctf,
   linetracer: LineTracer,
   runningapp: RunningApp,

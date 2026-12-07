@@ -22,9 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "김관형 | Kwan Hyoung Kim — Security Portfolio";
+const title = "김관형 | Kwan Hyoung Kim — Vehicle Control SW Portfolio";
 const description =
-  "소프트웨어를 만들어 본 시선으로 취약점을 찾는 김관형의 보안 포트폴리오 — 모의해킹·취약점 진단, MetaMask 버그바운티(HackerOne), CTF.";
+  "차량 제어 로직을 만들고 검증으로 증명하는 김관형의 포트폴리오 — CARLA 기반 횡·종방향 제어(Pure Pursuit·Stanley·LQR·MPC), 2,043개 시나리오 SIL 회귀 검증, C/C++ 제품 개발.";
 
 export const metadata: Metadata = {
   // Absolute base used to resolve the OG image URL below. Defaults to the
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         url: "/images/og/og-image.png",
         width: 1200,
         height: 630,
-        alt: "김관형 보안 포트폴리오",
+        alt: "김관형 차량 제어 SW 포트폴리오",
       },
     ],
   },

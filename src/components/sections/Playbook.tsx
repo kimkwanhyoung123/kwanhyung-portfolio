@@ -5,10 +5,10 @@ import { playbook } from "@/data/profile";
 
 export default function Playbook() {
   return (
-    <section className="scroll-mt-20 py-16" aria-label="Security Playbook">
+    <section className="scroll-mt-20 py-16" aria-label="Engineering Playbook">
       <Container>
         <Reveal>
-          <SectionTitle title="Security Playbook" />
+          <SectionTitle title="Engineering Playbook" />
         </Reveal>
 
         <ol className="mt-10 grid gap-6 md:grid-cols-3">
