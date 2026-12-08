@@ -28,7 +28,7 @@ export default function About() {
               Core Stack
             </p>
             <ul className="mt-4 flex flex-wrap gap-3">
-              {techStack.map((tech) => (
+              {[...techStack, ...techStackMore].map((tech) => (
                 <li
                   key={tech.name}
                   className="flex w-24 flex-col items-center gap-2 rounded-xl border border-border bg-surface/40 px-3 py-4"
@@ -47,10 +47,6 @@ export default function About() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 font-mono text-xs text-muted">
-              <span className="text-accent">+</span>{" "}
-              {techStackMore.join(" · ")}
-            </p>
           </div>
         </Reveal>
       </Container>
