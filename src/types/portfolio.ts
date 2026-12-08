@@ -186,6 +186,18 @@ export interface ProjectPanelData {
 
 /** FDE-oriented deep-dive for a featured project. Each field is one concise
  * sentence; the diagram carries the system view. */
+/** Write-up shown on a deep project panel. */
+export interface ProjectStory {
+  /** 문제 정의 — what was wrong or missing, and why it mattered. */
+  problem: string;
+  /** 해결 과정 — ordered steps, each one short sentence. */
+  process: string[];
+  /** 성과 — measured outcomes, one per line. */
+  results: string[];
+  /** 레슨 런 — what was learned and carried forward. */
+  lesson: string;
+}
+
 export interface FdeDetail {
   /** Who the user was and what they were doing. */
   customerContext: string;
@@ -222,11 +234,12 @@ export interface DeckItem {
   link?: ProjectLink;
   /** Optional short disclaimer. */
   note?: string;
-  /** Which category the project belongs to. "work" renders as a deep,
-   * full-width panel; the others render as compact cards. */
+  /** Which category the project belongs to. "work" (vehicle control) and
+   * "security" render as deep, full-width panels; "embedded" renders as a
+   * compact card. */
   group: "work" | "security" | "embedded";
-  /** FDE 7-part breakdown, only set on Work projects. */
-  detail?: FdeDetail;
+  /** 문제 정의 → 해결 과정 → 성과 및 레슨 런, only set on deep panels. */
+  story?: ProjectStory;
   /** Optional real image (screenshot / infographic) shown instead of the
    * schematic ProjectArt diagram. Path under /public. */
   image?: string;

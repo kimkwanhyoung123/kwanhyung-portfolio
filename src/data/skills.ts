@@ -23,6 +23,7 @@ export const skills: SkillGroups = {
     "SIL 회귀 검증",
     "결정론 측정 · Fault Injection",
     "주행 데이터 분석 · 튜닝",
+    "취약점 진단 · 위협 모델링",
   ],
   domainAndTools: [
     "CARLA 0.9.16",
