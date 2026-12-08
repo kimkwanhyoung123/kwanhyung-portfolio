@@ -86,6 +86,11 @@ export const deckItems: DeckItem[] = [
     id: "longitudinal-pedal-map",
     group: "work",
     art: "pedalmap",
+    image: "/images/projects/pedal-map-town04.png",
+    imageAlt:
+      "CARLA Town04에서 실측한 스로틀·브레이크 명령별 가속도 데이터와 피팅한 페달맵 곡선",
+    imageWidth: 1600,
+    imageHeight: 840,
     kicker: "개인 프로젝트 · 종방향 제어",
     titleKo: "종방향 속도 제어 · 페달맵 캘리브레이션",
     titleEn: "Longitudinal Control & Pedal-Map Calibration",
@@ -113,9 +118,84 @@ export const deckItems: DeckItem[] = [
         "브레이크 맵 a = −(4.896 + 2.299·brk), 잔차 RMS 0.005 m/s²",
         "독립된 두 실험에서 추정한 무페달 주행저항 상수가 4% 이내로 일치 (4.703 vs 4.896)",
         "CARLA 속도 추종 RMSE 1.42 → 0.49 m/s (시나리오 s01)",
+        "스윕을 다시 돌려 모든 샘플을 기록했을 때 같은 계수가 재현됨 (위 그래프가 그 실측 데이터)",
       ],
       lesson:
-        "종방향 동작을 검증하던 중 오프라인 시뮬레이터의 브레이크 게인이 −2.5 m/s²로 계획기·제어기 가정(−6.0)과 어긋나 있던 것도 찾았고, 고친 뒤 선행차 급제동 시나리오가 충돌에서 PASS로 바뀌었습니다. 페달맵은 가정하지 말고 대상 차량에서 측정해야 하며, 맵이 틀리면 피드백 제어기가 모델 오차를 보정하느라 실제 외란에 대응할 여유를 잃는다는 것을 배웠습니다.",
+        "종방향 동작을 검증하던 중 오프라인 시뮬레이터의 브레이크 게인이 −2.5 m/s²로 계획기·제어기 가정(−6.0)과 어긋나 있던 것도 찾았고, 고친 뒤 선행차 급제동 시나리오가 충돌에서 PASS로 바뀌었습니다. 페달맵은 가정하지 말고 대상 차량에서 측정해야 하며, 맵이 틀리면 피드백 제어기가 모델 오차를 보정하느라 실제 외란에 대응할 여유를 잃는다는 것을 배웠습니다. 실측 데이터를 다시 그려 보니 스로틀 잔차가 무작위 노이즈가 아니라 속도에 따라 체계적으로 변했습니다(스로틀 0.3·5.8 m/s에서 +0.88 m/s²). 스로틀에 선형인 모델의 한계이므로, 다음 단계는 실차 캘리브레이션처럼 스로틀×속도 2차원 맵입니다.",
+    },
+  },
+  {
+    id: "lqr-embedded-c",
+    group: "work",
+    art: "pipeline",
+    image: "/images/projects/lqr-c-back-to-back.png",
+    imageAlt:
+      "같은 입력 625틱을 Python과 C로 재생한 LQR 조향 명령 비교와 구현 간 오차(로그 스케일)",
+    imageWidth: 1600,
+    imageHeight: 840,
+    kicker: "개인 프로젝트 · 임베디드 C",
+    titleKo: "횡방향 LQR 제어기 임베디드 C 포팅",
+    titleEn: "LQR Lateral Controller in Embedded C",
+    oneLiner:
+      "Python으로 검증한 LQR을 동적 할당 없는 C99로 옮기고, 매 틱 출력이 원본과 같음을 재생 시험으로 증명.",
+    bullets: ["C99 · 동적 할당 0 · 반복 상한", "Python ↔ C 1,848틱 back-to-back", "20 Hz 고정 주기 태스크"],
+    technologies: ["C99", "CMake", "CTest", "ASan/UBSan", "Linux"],
+    metric: { value: "6.9e-17 rad", label: "Python 대비 최대 조향 오차 · 1,848틱" },
+    story: {
+      problem:
+        "제어 알고리즘은 Python으로 검증했지만, 차량 제어기는 ECU에서 C로 동작합니다. ECU 코드는 힙을 쓰지 않고, 매 주기 실행 시간이 상한 안에 있어야 하며, 잘못된 입력에도 정해진 출력을 내야 합니다. 또 옮긴 코드가 검증한 알고리즘과 같다는 것을 눈대중이 아니라 수치로 보여야 했습니다.",
+      process: [
+        "오차 동역학 구성, Tustin 이산화, Riccati 반복, 게인 계산, 피드포워드, 포화까지 Python 구현을 단계별로 대응시켜 C99로 옮겼습니다. 모든 행렬은 호출자가 소유한 고정 크기 구조체(double 기준 272 B)에 두고, 전역 상태와 동적 할당을 없앴습니다.",
+        "Riccati 반복에 60회 상한을 두어 최악 실행 시간이 정해지게 했습니다. NaN·Inf 입력에는 내부 상태를 건드리지 않고 조향 0과 오류 코드를 돌려주어, 액추에이터로 NaN이 나가는 경로를 없앴습니다.",
+        "-Werror -Wconversion -Wpedantic 등 엄격한 경고 옵션으로 빌드하고, 라이브러리가 malloc·free를 참조하면 실패하는 테스트를 CTest에 넣어 '동적 할당 0'을 규칙이 아니라 검사 항목으로 만들었습니다.",
+        "Python 제어기가 시나리오 3개를 주행하며 매 틱 받은 입력과 낸 출력을 기록하고, C 구현에 같은 입력을 재생해 비교하는 back-to-back 시험을 만들었습니다. 단정밀도 FPU 타깃을 위한 float32 빌드도 같은 시험에 넣었습니다.",
+        "절대 시각 기반(clock_nanosleep) 20 Hz 주기 태스크로 실행 시간과 지터를 측정했습니다.",
+      ],
+      results: [
+        "1,848틱 back-to-back: double 최대 조향 오차 6.9e-17 rad, Riccati 반복 횟수까지 매 틱 일치",
+        "float32 빌드 최대 오차 2.6e-8 rad",
+        "lqr_step 실행 시간 0.12 µs(warm) / 2.6 µs(cold), 20 Hz 470주기 오버런 0 (WSL2, 비실시간 커널)",
+        "AddressSanitizer·UBSan 통과, 동적 할당 0을 CTest로 강제",
+      ],
+      lesson:
+        "포팅이 맞았는지는 '비슷하게 돈다'가 아니라 같은 입력에서 같은 출력이 나오는지로 증명해야 한다는 것을 배웠습니다. 비교 그래프를 그리다 곡선 진입 구간에서 원본 Python 제어기 자체가 틱마다 약 ±0.4° 진동하는 것도 보였는데, 두 구현이 똑같이 진동했기 때문에 포팅 오류가 아니라 알고리즘 쪽 과제라고 바로 구분할 수 있었습니다. 실제 타깃(라즈베리파이·MCU) 크로스 컴파일과 MISRA C 점검은 아직 하지 않았습니다.",
+    },
+  },
+  {
+    id: "can-e2e-uds",
+    group: "work",
+    art: "pipeline",
+    image: "/images/projects/can-failsafe-timeline.png",
+    imageAlt:
+      "CARLA 주행 중 ADCU 명령 프레임 300 ms 단절 후 VCU fail-safe로 정지하는 과정을 CAN 로그에서 디코드한 그래프",
+    imageWidth: 1600,
+    imageHeight: 840,
+    kicker: "개인 프로젝트 · 차량 통신",
+    titleKo: "CAN 통신 · E2E 보호 · UDS 진단 계층",
+    titleEn: "CAN, E2E Protection & UDS Diagnostics",
+    oneLiner:
+      "제어 명령과 차량 상태를 DBC로 정의한 CAN 프레임으로 주고받고, 통신 고장을 감지해 안전 정지하며, UDS로 진단하는 계층을 추가.",
+    bullets: ["DBC · cantools · python-can", "AliveCounter + CRC8 E2E · fail-safe", "UDS(ISO 14229) over ISO-TP"],
+    technologies: ["Python", "CAN", "DBC", "UDS", "ISO-TP", "CARLA"],
+    metric: { value: "100 ms", label: "명령 프레임 단절 → fail-safe 래치 (CARLA, 고장 주입)" },
+    story: {
+      problem:
+        "제어 스택은 차량에 함수 호출로 명령을 보내고 있었습니다. 실제 차량에서는 제어기(ADCU)와 차량 제어 유닛(VCU)이 CAN으로 통신하고, 신호는 양자화되며, 프레임은 빠지거나 깨지거나 멈출 수 있습니다. 통신 고장을 감지해 안전하게 멈추는 동작도, 그 이력을 진단 도구로 읽을 경로도 없었습니다.",
+      process: [
+        "DBC에 20 Hz 프레임 두 개를 정의했습니다. ADCU_CtrlCmd(0x110)는 조향·스로틀·브레이크, VCU_VehicleState(0x120)는 차속·요레이트·가속도·고장 플래그입니다. 인코딩·디코딩은 cantools로 DBC에서 직접 하고 python-can으로 송수신하며, 같은 코드가 리눅스 SocketCAN(vcan0)에서도 동작합니다.",
+        "각 프레임에 4비트 AliveCounter와, Data ID를 포함한 CRC8(SAE J1850)을 넣었습니다. AUTOSAR E2E Profile 1의 개념을 따랐지만 규격 준수를 주장하지는 않습니다. 수신 측은 프레임 결손·CRC 오류·카운터 정지를 구분해 판정합니다.",
+        "VCU 게이트웨이는 불량 주기를 2주기까지 직전 명령으로 버티고, 그 이상이면 fail-safe(스로틀 0, 브레이크 0.3, 조향 유지)를 래치합니다. 해제는 CtrlEnable을 다시 올려 재인게이지할 때만 됩니다.",
+        "ISO-TP(0x7E0/0x7E8) 위에 UDS 서버를 구현했습니다. 세션 제어, TesterPresent와 S3 타임아웃, ReadDataByIdentifier(SW 버전·페달맵·E2E 카운터), seed/key SecurityAccess와 3회 실패 잠금, 확장 세션과 잠금 해제 상태에서만 허용되는 WriteDataByIdentifier, DTC 조회·삭제를 지원합니다. DTC는 실제로 주입한 통신 고장에서 기록됩니다.",
+        "주행 중 프레임 결손·비트 반전·송신 정지를 주입하는 fault injection을 만들고, 모든 프레임을 Vector ASC 형식으로 기록해 CANalyzer 같은 도구로도 열 수 있게 했습니다. 위 그래프는 그 로그를 DBC로 디코드해 그린 것입니다.",
+      ],
+      results: [
+        "CAN 경유 전후 주행 품질 동일: CARLA s02 차선 편차 RMSE 0.1822 → 0.1821 m",
+        "300 ms 단절·CRC 오류·카운터 정지 모두 첫 결손 100 ms 후 fail-safe 래치, CARLA에서 10.3 m/s에서 1.5 s·10.5 m 만에 정지",
+        "50 ms 단일 결손은 fail-safe 없이 통과 (과민 반응 방지)",
+        "UDS 세션: 잠금 상태 쓰기 거부(NRC 0x33) → 잠금 해제 → 설정 변경 → 고장 DTC 조회·삭제 확인, CAN 계층 테스트 21개",
+      ],
+      lesson:
+        "fail-safe 브레이크를 계단 입력으로 걸었더니 CARLA에서 진입 순간 저크가 120 m/s³까지 튀었습니다. 안전 정지도 탑승자에게는 또 다른 충격이므로, 다음 개선은 브레이크를 램프로 거는 것입니다. 보안 진단 경험에서 보면 seed/key도 약한 고리입니다. 여기서는 자리표시자 알고리즘을 썼고, 실제로는 HSM 기반 키와 MAC이 필요하다는 점을 코드와 문서에 명시했습니다.",
     },
   },
   {
