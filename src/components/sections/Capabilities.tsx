@@ -6,7 +6,7 @@ import { skills } from "@/data/skills";
 
 const SKILL_GROUPS: { label: string; items: string[] }[] = [
   { label: "Languages", items: skills.languages },
-  { label: "Control · Verification", items: skills.engineering },
+  { label: "Control · Verification · Security", items: skills.engineering },
   { label: "Domain · Tools", items: skills.domainAndTools },
 ];
 

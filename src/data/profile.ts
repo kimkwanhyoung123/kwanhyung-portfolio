@@ -10,13 +10,13 @@ import type {
 export const profile: Profile = {
   nameKo: "김관형",
   nameEn: "Kwan Hyoung Kim",
-  headline: "차량 제어 로직을 만들고, 검증으로 증명합니다.",
+  headline: "정확하게 동작하고, 안전하게 지켜지는 소프트웨어를 만드는 개발자",
   heroParagraphs: [
-    "자동차공학을 전공하고 C/C++로 3년간 상용 소프트웨어를 설계·납품해 온 엔지니어입니다. 제어 로직이 맞는지는 코드가 아니라 측정으로 판단한다고 생각합니다.",
-    "CARLA 시뮬레이터 위에서 Pure Pursuit·Stanley·LQR·MPC 횡방향 제어와 종방향 PID를 직접 구현하고, NHTSA·Euro NCAP 사고 유형에서 뽑은 2,043개 시나리오로 회귀 검증하는 SIL 하니스를 만들었습니다.",
+    "3년간 C/C++로 상용 소프트웨어를 개발·납품하며 센서 데이터 정합과 시스템 통합, 납품 환경 디버깅을 맡았습니다. 제품 인증·라이선스 취약점 진단과 MetaMask 버그바운티에서는 공격자의 시선으로 코드를 점검했습니다.",
+    "자동차공학 전공을 살려 CARLA에서 차량 제어 로직과 SIL 회귀 검증을 직접 구현했습니다. 제어가 정확하게 동작하는지는 측정으로, 안전하게 지켜지는지는 공격자의 관점으로 확인하는 SDV 제어 SW 개발자가 되고자 합니다.",
   ],
   heroCtas: [
-    { label: "차량 제어 프로젝트 보기 ↘", href: "#projects", variant: "primary" },
+    { label: "프로젝트 보기 ↘", href: "#projects", variant: "primary" },
     {
       label: "GitHub ↗",
       href: "https://github.com/kimkwanhyoung123",
@@ -26,9 +26,9 @@ export const profile: Profile = {
   ],
   aboutParagraphs: [
     "자동차공학을 전공했고, 3DLabs에서 3년간 C#·C++로 공공·연구기관에 납품되는 상용 소프트웨어를 만들었습니다. C++ 네이티브 엔진과 C# 애플리케이션, 외부 실행 모듈을 하나의 제품으로 통합하며 빌드·연동·납품 환경 디버깅까지 직접 맡았습니다.",
-    "차량 제어를 직접 다뤄 보기 위해 CARLA 시뮬레이터 위에 계획·제어 스택을 만들었습니다. Kinematic·Dynamic Bicycle 모델을 바탕으로 횡방향 제어기 4종과 종방향 PID를 구현했고, 계획은 5 Hz·제어는 20 Hz로 주기를 분리했습니다. 같은 제어 코드가 오프라인 시뮬레이터와 CARLA에서 수정 없이 동작하도록 시뮬레이터 의존성을 한 계층에 가뒀습니다.",
+    "차량 제어를 직접 다뤄 보기 위해 개인 프로젝트로 CARLA 시뮬레이터 위에 계획·제어 스택을 만들었습니다. Kinematic·Dynamic Bicycle 모델을 바탕으로 횡방향 제어기 4종과 종방향 PID를 구현했고, 계획은 5 Hz·제어는 20 Hz로 주기를 분리했습니다. 같은 제어 코드가 오프라인 시뮬레이터와 CARLA에서 수정 없이 동작하도록 시뮬레이터 의존성을 한 계층에 가뒀습니다.",
     "제어기를 만든 다음에는 그것을 검증하는 도구를 따로 만들었습니다. 17개 사고 유형 템플릿을 파라미터 공간으로 확장한 2,043개 시나리오를 16개 워커로 병렬 실행하고, 결과를 SQL로 적재해 커밋마다 비교합니다. 이 과정에서 결함 11건을 찾았고, 그중 6건은 제어 스택이 아니라 검증 도구 자신의 결함이었습니다.",
-    "고속에서만 드러나는 결함은 정해진 시나리오가 아니라 속도를 바꿔 가며 쓸어 볼 때 보였고, 시뮬레이터의 최대 제동이 제어기의 가정과 어긋난 문제는 실측 캘리브레이션으로 잡았습니다. 제어 성능은 데이터로 확인하고, 그 데이터를 만드는 도구까지 의심하는 것을 원칙으로 합니다.",
+    "보안은 실무에서 시작했습니다. 납품 제품의 관리자 인증정보 노출과 MAC Spoofing 라이선스 우회를 직접 재현해 TPM·DPAPI 기반 개선안을 만들었고, MetaMask 버그바운티에서 취약점 1건을 유효로 인정받았습니다. 외부와 연결되고 무선으로 업데이트되는 SDV에서는 제어 로직의 정확성과 보안이 함께 가야 한다고 생각합니다.",
   ],
 };
 
@@ -36,7 +36,7 @@ export const coreStrengths: CoreStrength[] = [
   {
     title: "Vehicle Control Logic",
     description:
-      "차량 모델을 바탕으로 횡방향(Pure Pursuit·Stanley·LQR·MPC)과 종방향(PID) 제어 로직을 설계하고 구현합니다.",
+      "차량 모델을 바탕으로 횡방향(Pure Pursuit·Stanley·LQR·MPC)과 종방향(PID·페달맵) 제어 로직을 구현하고, 실측 데이터로 튜닝합니다.",
   },
   {
     title: "Control Architecture",
@@ -49,9 +49,9 @@ export const coreStrengths: CoreStrength[] = [
       "사고 유형 기반 시나리오를 파라미터로 확장해 자동 회귀 검증하고, PASS·WARN·FAIL 판정으로 성능 저하를 조기에 잡습니다.",
   },
   {
-    title: "Data-Driven Tuning",
+    title: "Security Mindset",
     description:
-      "추종 오차·저크·TTC 같은 지표로 제어기를 비교하고, 실측 데이터로 페달맵 같은 파라미터를 캘리브레이션합니다.",
+      "입력이 어디서 검증 없이 신뢰되는지 먼저 보고, 인증·라이선스 우회를 직접 재현해 하드웨어 신뢰 기반의 개선안까지 설계합니다.",
   },
   {
     title: "C/C++ Implementation",
@@ -67,17 +67,17 @@ export const coreStrengths: CoreStrength[] = [
 
 /** 3 numbered blocks shown directly under the hero. */
 export const systemProfile: NumberedItem[] = [
-  { title: "차량 제어 로직", description: "횡방향 4종 · 종방향 PID · 캘리브레이션" },
-  { title: "SIL 회귀 검증", description: "2,043 시나리오 · 결정론 26/26" },
-  { title: "C/C++ 제품 개발", description: "3년 · 빌드 · 통합 · 디버깅" },
+  { title: "C/C++ 제품 개발", description: "3년 · 센서 정합 · 통합 · 디버깅" },
+  { title: "차량 제어 · SIL 검증", description: "제어기 4종 · 2,043 시나리오" },
+  { title: "보안 진단", description: "제품 취약점 조치 · MetaMask 바운티" },
 ];
 
 /** Headline statistics band. */
 export const experienceMetrics: StatMetric[] = [
+  { value: "3년", label: "C/C++ 상용 SW 개발 · 납품" },
   { value: "4종", label: "횡방향 제어기 구현·비교 (PP · Stanley · LQR · MPC)" },
   { value: "2,043", label: "SIL 회귀 시나리오 · NHTSA / Euro NCAP 기반" },
-  { value: "0건", label: "CARLA 실시간 주행 24회 중 충돌" },
-  { value: "26/26", label: "결정론 검증 · Windows ↔ Linux 비트 동일" },
+  { value: "3건", label: "보안 취약점 발견 (제품 2 · MetaMask 1)" },
 ];
 
 /** How I work — 01 → 02 → 03. */
@@ -115,9 +115,9 @@ export const whatIBring: NumberedItem[] = [
       "제어기를 만들면 그것을 검증할 도구부터 만들고, 그 도구가 틀릴 가능성까지 확인합니다.",
   },
   {
-    title: "끝까지 추적",
+    title: "보안 관점",
     description:
-      "좌표계·부호·단위처럼 눈에 안 띄는 연동 문제를 재현하고 측정해서 원인을 찾습니다.",
+      "기능이 맞게 동작하는지에 더해, 외부 입력이 어디서 검증 없이 신뢰되는지까지 확인합니다.",
   },
 ];
 

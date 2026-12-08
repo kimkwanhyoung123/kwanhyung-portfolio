@@ -3,19 +3,7 @@ import ProjectArt from "@/components/ui/ProjectArt";
 import Reveal from "@/components/ui/Reveal";
 import Container from "@/components/ui/Container";
 import { deckItems } from "@/data/deck";
-import type { DeckItem, FdeDetail } from "@/types/portfolio";
-
-/* Labels for the 7-part breakdown shown on the deep panels — the shape of a
- * control-software development and verification write-up. */
-const FDE_ROWS: { key: keyof FdeDetail; label: string; en: string }[] = [
-  { key: "customerContext", label: "문제 · 목표", en: "PROBLEM" },
-  { key: "ambiguity", label: "설계 쟁점", en: "TRADE-OFF" },
-  { key: "engineering", label: "설계 · 구현", en: "DESIGN" },
-  { key: "delivery", label: "통합", en: "INTEGRATION" },
-  { key: "validation", label: "검증", en: "VERIFICATION" },
-  { key: "impact", label: "결과", en: "RESULT" },
-  { key: "reusableLearning", label: "개선 · 교훈", en: "LESSON" },
-];
+import type { DeckItem, ProjectStory } from "@/types/portfolio";
 
 function MetricChip({ item }: { item: DeckItem }) {
   if (!item.metric) return null;
@@ -76,6 +64,78 @@ function CardMedia({ item }: { item: DeckItem }) {
   );
 }
 
+function StoryRow({
+  step,
+  label,
+  en,
+  children,
+}: {
+  step: string;
+  label: string;
+  en: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-3 border-t border-border py-6 sm:grid-cols-[11rem_1fr] sm:gap-8">
+      <div>
+        <p className="font-mono text-[10px] uppercase tracking-wider text-accent/70">
+          {step} · {en}
+        </p>
+        <p className="mt-1 text-base font-semibold text-foreground">{label}</p>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function StoryBlock({ story }: { story: ProjectStory }) {
+  return (
+    <div className="border-b border-border">
+      <StoryRow step="01" label="문제 정의" en="Problem">
+        <p className="break-keep text-sm leading-relaxed text-muted">
+          {story.problem}
+        </p>
+      </StoryRow>
+
+      <StoryRow step="02" label="해결 과정" en="Approach">
+        <ol className="space-y-3">
+          {story.process.map((line, i) => (
+            <li key={line} className="flex gap-3">
+              <span className="mt-0.5 font-mono text-xs text-accent">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="break-keep text-sm leading-relaxed text-muted">
+                {line}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </StoryRow>
+
+      <StoryRow step="03" label="성과 및 레슨 런" en="Result · Lesson">
+        <ul className="space-y-2">
+          {story.results.map((line) => (
+            <li key={line} className="flex gap-3">
+              <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+              <span className="break-keep text-sm font-medium leading-relaxed text-foreground">
+                {line}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 rounded-lg border border-accent/20 bg-accent/5 px-4 py-3">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-accent">
+            Lesson Learned
+          </p>
+          <p className="mt-1 break-keep text-sm leading-relaxed text-muted">
+            {story.lesson}
+          </p>
+        </div>
+      </StoryRow>
+    </div>
+  );
+}
+
 function WorkPanel({ item, index }: { item: DeckItem; index: number }) {
   return (
     <article className="scroll-mt-20 py-14 lg:py-20">
@@ -117,27 +177,11 @@ function WorkPanel({ item, index }: { item: DeckItem; index: number }) {
         </Reveal>
       </div>
 
-      {/* FDE breakdown below, two columns */}
-      {item.detail ? (
+      {/* 문제 정의 → 해결 과정 → 성과 및 레슨 런 */}
+      {item.story ? (
         <div className="mx-auto mt-10 w-full max-w-5xl px-6 sm:px-8">
           <Reveal delay={0.1}>
-            <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
-              {FDE_ROWS.map(({ key, label, en }) => (
-                <div key={key}>
-                  <dt className="flex items-baseline gap-2">
-                    <span className="text-sm font-semibold text-foreground">
-                      {label}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-accent/60">
-                      {en}
-                    </span>
-                  </dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-muted">
-                    {item.detail![key]}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <StoryBlock story={item.story} />
             {item.note ? (
               <p className="mt-6 text-xs italic text-muted/80">{item.note}</p>
             ) : null}
@@ -192,49 +236,60 @@ function ProjectCard({ item }: { item: DeckItem }) {
   );
 }
 
-function CardGroup({ label, items }: { label: string; items: DeckItem[] }) {
+function SectionIntro({
+  kicker,
+  title,
+  description,
+  className = "",
+}: {
+  kicker: string;
+  title: string;
+  description: string;
+  className?: string;
+}) {
   return (
-    <div className="mt-10">
+    <Container>
       <Reveal>
-        <h3 className="font-mono text-sm uppercase tracking-[0.18em] text-accent">
-          {label}
-        </h3>
+        <div className={className}>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            {kicker}
+          </p>
+          <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+            {title}
+          </h2>
+          <p className="mt-2 max-w-2xl break-keep text-sm text-muted">
+            {description}
+          </p>
+        </div>
       </Reveal>
-      <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <Reveal key={item.id}>
-            <ProjectCard item={item} />
-          </Reveal>
-        ))}
-      </div>
-    </div>
+    </Container>
   );
 }
 
 export default function ProjectsDeck() {
-  const work = deckItems.filter((i) => i.group === "work");
+  const vehicle = deckItems.filter((i) => i.group === "work");
   const security = deckItems.filter((i) => i.group === "security");
-  const embedded = deckItems.filter((i) => i.group === "embedded");
+  const cards = deckItems.filter((i) => i.group === "embedded");
 
   return (
     <section id="projects" aria-label="프로젝트" className="scroll-mt-20 pt-24">
-      <Container>
-        <Reveal>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            03 · Vehicle Control
-          </p>
-          <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-            Vehicle Control &amp; Verification
-          </h2>
-          <p className="mt-2 max-w-xl break-keep text-sm text-muted">
-            문제 → 설계 쟁점 → 구현 → 통합 → 검증 → 결과까지, 차량 제어 SW
-            작업을 개발과 검증의 흐름으로 정리했습니다.
-          </p>
-        </Reveal>
-      </Container>
-
-      {work.map((item, i) => (
+      <SectionIntro
+        kicker="03 · Vehicle Control"
+        title="Vehicle Control & Verification"
+        description="차량 제어 로직과 그 검증을 직접 구현한 개인 프로젝트입니다. 각 프로젝트를 문제 정의 → 해결 과정 → 성과 및 레슨 런 순서로 정리했습니다."
+      />
+      {vehicle.map((item, i) => (
         <WorkPanel key={item.id} item={item} index={i} />
+      ))}
+
+      <SectionIntro
+        kicker="03 · Security"
+        title="Security"
+        description="외부와 연결되고 무선으로 업데이트되는 SDV에서는 제어 SW도 보안을 전제로 합니다. 실무 제품 진단과 버그바운티에서 공격자의 시선으로 코드를 점검한 경험입니다."
+        className="mt-8"
+      />
+      {security.map((item, i) => (
+        <WorkPanel key={item.id} item={item} index={vehicle.length + i} />
       ))}
 
       <Container>
@@ -243,13 +298,17 @@ export default function ProjectsDeck() {
             Vehicle · Embedded &amp; Foundation
           </h2>
           <p className="mt-2 max-w-xl break-keep text-sm text-muted">
-            캘리브레이션·센서 모델·임베디드 제어와, 그 기반이 된 C/C++ 제품
-            개발 경험.
+            센서 모델과, 차량 제어 SW의 기반이 된 C/C++ 제품 개발 경험.
           </p>
         </Reveal>
 
-        <CardGroup label="Vehicle · Embedded" items={security} />
-        <CardGroup label="Engineering Foundation" items={embedded} />
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((item) => (
+            <Reveal key={item.id}>
+              <ProjectCard item={item} />
+            </Reveal>
+          ))}
+        </div>
 
         <div className="pb-8" />
       </Container>

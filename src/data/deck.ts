@@ -1,8 +1,9 @@
 import type { DeckItem } from "@/types/portfolio";
 
-/** Vehicle control work first (deep panels), then the vehicle/embedded pieces
- * and the C/C++ product background (compact cards). Numbers are the measured
- * ones from the CARLA project; company copy stays generalized. */
+/** Deep panels first — vehicle control personal projects, then security —
+ * each written as 문제 정의 → 해결 과정 → 성과 및 레슨 런. The remaining work
+ * stays as compact cards. Numbers are the measured ones from the CARLA
+ * project; company copy stays generalized. */
 export const deckItems: DeckItem[] = [
   /* ---- Vehicle Control (deep panels) ---- */
   {
@@ -26,21 +27,23 @@ export const deckItems: DeckItem[] = [
     ],
     technologies: ["Python", "CARLA", "ROS 2", "Bicycle Model"],
     metric: { value: "21/24", label: "CARLA 실시간 주행 통과 · 충돌 0" },
-    detail: {
-      customerContext:
-        "경로 추종을 횡방향·종방향 제어로 나눠 직접 구현하고, 같은 코드를 오프라인 시뮬레이터와 CARLA 0.9.16(Town04, 동기 20 Hz)에서 모두 구동하는 것이 목표였습니다.",
-      ambiguity:
-        "제어기를 바꿔 끼우며 공정하게 비교하려면 제어 로직이 시뮬레이터에 의존하면 안 됐습니다. carla를 import하는 코드를 bridge 계층 하나로 제한하고, 나머지는 데이터클래스만 다루는 순수 코드로 남겼습니다.",
-      engineering:
-        "Kinematic·Dynamic Bicycle 모델 위에 Pure Pursuit·Stanley·LQR·MPC 횡방향 제어기와 종방향 PID를 구현했습니다. 계획은 5 Hz, 제어는 20 Hz로 돌리고, 제어기는 계획 궤적을 절대 시간 기준으로 샘플링해 오래된 계획도 올바른 지점부터 따라가게 했습니다.",
-      delivery:
-        "WorldInterface 하나로 두 실행 환경을 바꿔 끼웠고, CARLA와의 좌표계·부호·단위 규약(스로틀 방향, 조향 부호, 1 step = 1 frame 등)을 실제로 움직여 측정하는 브리지 점검 15개를 먼저 통과시켰습니다.",
-      validation:
-        "6개 시나리오 × 4개 제어기로 오프라인 24/24, CARLA 21/24 통과와 충돌 0건을 확인했습니다. 미달 3건 중 2건은 측정 상태를 미분해 되먹이는 LQR·MPC만 횡방향 저크 한계(4.0 m/s³)를 근소하게 넘은 경우로, 원인이 같았습니다.",
-      impact:
-        "오프라인 고속 곡선(s06)에서 차선 추종 RMSE가 MPC 0.020 m < LQR 0.030 < Stanley 0.059 < Pure Pursuit 0.071 m로 이론과 같은 순서로 나왔습니다. 같은 코드를 CARLA로 옮기면 타이어·서스펜션·변속기 동역학 때문에 오차가 약 2배로 커졌고, 그 차이를 그대로 기록했습니다.",
-      reusableLearning:
-        "측정 요레이트를 필터 없이 되먹이면 조향 명령이 매 틱 진동해 1차 필터를 공유하도록 고쳤고, 궤적 스티칭 허용치를 거리 대신 시간(0.25 s)으로 바꿔 곡률 변화 구간의 차선 이탈을 4.6 m에서 0.077 m로 줄였습니다.",
+    story: {
+      problem:
+        "경로 추종을 횡방향·종방향 제어로 나눠 직접 구현하고, 제어기 4종을 같은 조건에서 비교하고 싶었습니다. 그러려면 같은 제어 코드가 오프라인 시뮬레이터와 CARLA 0.9.16(Town04, 동기 20 Hz) 양쪽에서 수정 없이 돌아야 했습니다. 제어 로직이 시뮬레이터 API에 묶이면 비교 자체가 성립하지 않습니다.",
+      process: [
+        "Kinematic·Dynamic Bicycle 모델 위에 Pure Pursuit·Stanley·LQR·MPC 횡방향 제어기와 종방향 PID를 구현했습니다.",
+        "계획은 5 Hz, 제어는 20 Hz로 주기를 나누고, 제어기가 계획 궤적을 절대 시간 기준으로 샘플링해 직전 계획도 올바른 지점부터 따라가게 했습니다.",
+        "carla를 import하는 코드를 bridge 계층 하나로 제한하고, WorldInterface 하나로 두 실행 환경을 바꿔 끼웠습니다.",
+        "CARLA와의 좌표계·조향 부호·스로틀 방향·1 step = 1 frame 같은 규약을 실제로 움직여 측정하는 브리지 점검 15개를 먼저 통과시켰습니다.",
+        "처음 작성한 MPC는 LQR보다 나빴습니다(0.097 m vs 0.030 m). 예측 모델에서 피드포워드 항이 빠져 있었고 경사법이 반복 횟수 안에 수렴하지 않았던 두 원인을 찾아, 피드포워드를 예측에 넣고 FISTA로 바꿨습니다.",
+      ],
+      results: [
+        "6개 시나리오 × 4개 제어기: 오프라인 24/24, CARLA 21/24 통과, 충돌 0건",
+        "오프라인 고속 곡선(s06) 차선 추종 RMSE: MPC 0.020 < LQR 0.030 < Stanley 0.059 < Pure Pursuit 0.071 m (이론과 같은 순서)",
+        "궤적 스티칭 허용치를 거리 대신 시간(0.25 s)으로 바꿔, 곡률이 바뀌는 구간의 차선 이탈을 4.6 m에서 0.077 m로 줄임",
+      ],
+      lesson:
+        "같은 코드를 CARLA로 옮기자 타이어·서스펜션·변속기 동역학 때문에 오차가 약 2배로 커졌습니다. 측정 요레이트를 필터 없이 되먹이면 조향 명령이 매 틱 진동한다는 것도 실측에서야 보였습니다. CARLA 미달 3건 중 2건도 측정값을 미분해 되먹이는 LQR·MPC가 횡방향 저크 한계(4.0 m/s³)를 근소하게 넘은 경우로, 원인이 같았습니다. 모델에서 잘 동작하는 제어기와 실제 플랜트에서 잘 동작하는 제어기는 다르고, 그 차이는 측정으로만 드러난다는 것을 배웠습니다.",
     },
     note: "그래프는 CARLA 고속 곡선 시나리오(s06)에서 LQR·Pure Pursuit·Stanley를 실측한 결과입니다(MPC는 별도 실행). 통과 기준은 오프라인에서 정한 값을 바꾸지 않고 CARLA 결과에 그대로 적용했습니다.",
   },
@@ -60,46 +63,172 @@ export const deckItems: DeckItem[] = [
     ],
     technologies: ["Python", "SQL", "Docker", "GitHub Actions"],
     metric: { value: "2,043", label: "야간 회귀 시나리오 · 16 워커 15.9× 병렬" },
-    detail: {
-      customerContext:
-        "제어 로직을 바꿀 때마다 주행을 눈으로 보고 판단하면 성능 저하를 놓칩니다. 커밋마다 같은 시나리오 세트로 자동 비교하는 검증 도구가 필요했습니다.",
-      ambiguity:
-        "충돌은 드물어서 충돌 횟수로는 안전도를 측정할 수 없었고, 통과·실패 2단 판정이면 임계값 하나하나가 논쟁이 됐습니다. 여유도를 재는 TTC·THW·PET 지표와 PASS·WARN·FAIL 3단 판정으로 정했습니다.",
-      engineering:
-        "NHTSA·Euro NCAP 사고 유형 17개 템플릿을 속도·거리·날씨 파라미터로 확장해 2,043개 인스턴스를 만들고, 하나의 인터페이스 뒤에 제어 스택·IDM 기준 운전자·CARLA BasicAgent 3종을 바꿔 끼울 수 있게 했습니다.",
-      delivery:
-        "16개 워커 병렬 실행으로 순차 10시간 18분을 38.8분(15.9×)으로 줄이고, 결과를 SQLite·PostgreSQL에 적재해 SQL 10종으로 분석했습니다. GitHub Actions로 PR마다 26개 인스턴스 스모크 게이트, 매일 밤 전체 세트를 돌립니다.",
-      validation:
-        "26개 인스턴스를 5회 반복해 모든 주행 지표가 비트 단위로 같았고, Windows·Python 3.12와 Ubuntu·Python 3.10에서도 26/26 동일했습니다. 회귀 임계값은 이렇게 측정한 노이즈 위에 둡니다. 결함 6종을 일부러 넣어 4종을 검출했습니다.",
-      impact:
-        "결함 11건을 찾아 9건을 고쳤습니다. 예를 들어 차간거리 추종 개입 거리가 30 m로 고정돼 22 m/s에서는 목표 간격을 지나쳐 가속하던 결함은, 정해진 시나리오가 아니라 속도 sweep에서만 드러났습니다.",
-      reusableLearning:
-        "11건 중 6건은 검증 도구 자신의 결함이었습니다. 시뮬레이터의 최대 제동이 −2.5 m/s²로 제어기 가정(−6.0)과 달라 하니스가 줄곧 제어 스택을 잘못 실패시키고 있었습니다. 검증 도구도 검증 대상이라는 것을 배웠습니다.",
+    story: {
+      problem:
+        "제어 로직을 바꿀 때마다 주행을 눈으로 보고 판단하면 성능 저하를 놓칩니다. 게다가 충돌은 드물어서 충돌 횟수로는 안전도를 잴 수 없고, 통과·실패 2단 판정이면 임계값 하나하나가 논쟁이 됩니다. 커밋마다 같은 시나리오 세트로 자동 비교하는 검증 도구가 필요했습니다.",
+      process: [
+        "NHTSA·Euro NCAP 사고 유형 17개 템플릿을 속도·거리·날씨 파라미터로 확장해 2,043개 시나리오 인스턴스를 만들었습니다.",
+        "충돌 여부 대신 여유도를 재는 TTC·THW·PET 지표와 PASS·WARN·FAIL 3단 판정을 도입했습니다.",
+        "하나의 인터페이스 뒤에 제어 스택·IDM 기준 운전자·CARLA BasicAgent 3종을 바꿔 끼울 수 있게 설계했습니다.",
+        "16개 워커로 병렬 실행하고 결과를 SQLite·PostgreSQL에 적재해 SQL로 회귀를 비교했습니다. GitHub Actions로 PR마다 26개 스모크 게이트를, 매일 밤 전체 세트를 돌립니다.",
+        "회귀 임계값을 정하기 전에 같은 입력을 반복 실행해 측정 노이즈부터 확인하고, 결함 6종을 일부러 주입해 하니스가 실제로 잡아내는지 검사했습니다.",
+      ],
+      results: [
+        "전체 실행 시간: 순차 10시간 18분 → 38.8분 (16 워커, 15.9×)",
+        "결정론 26/26: 5회 반복, Windows·Python 3.12 ↔ Ubuntu·Python 3.10에서 모든 주행 지표가 비트 단위로 동일",
+        "주입한 결함 6종 중 4종 검출, 실제 결함 11건 발견 · 9건 수정",
+      ],
+      lesson:
+        "11건 중 6건은 제어 스택이 아니라 검증 도구 자신의 결함이었습니다. 오프라인 시뮬레이터의 최대 제동이 −2.5 m/s²로 제어기 가정(−6.0)과 달라, 하니스가 그동안 제어 스택을 잘못 실패시키고 있었습니다. 차간거리 추종 개입 거리가 30 m로 고정돼 22 m/s에서 목표 간격을 지나쳐 가속하던 결함은 정해진 시나리오가 아니라 속도 sweep에서만 드러났습니다. 검증 도구도 검증 대상이고, 결함은 시나리오가 아니라 파라미터 공간에 숨어 있다는 것을 배웠습니다.",
+    },
+  },
+  {
+    id: "longitudinal-pedal-map",
+    group: "work",
+    art: "pedalmap",
+    kicker: "개인 프로젝트 · 종방향 제어",
+    titleKo: "종방향 속도 제어 · 페달맵 캘리브레이션",
+    titleEn: "Longitudinal Control & Pedal-Map Calibration",
+    oneLiner:
+      "PID 피드백 + 실측 페달맵 피드포워드로, 목표 가속도를 차량이 실제로 내는 가속도와 일치시킴.",
+    bullets: [
+      "계획 가속도 피드포워드 + PID 피드백",
+      "a = k·throttle − (c₀ + c₂·v²) 실측 피팅",
+      "오프라인 ↔ CARLA 동일 모델 적용",
+    ],
+    technologies: ["Python", "CARLA", "NumPy", "PID"],
+    metric: { value: "1.42 → 0.49", label: "CARLA 속도 추종 RMSE (m/s) · 시나리오 s01" },
+    story: {
+      problem:
+        "제어 스택은 가속도로 계획하고 제어하지만, 차량은 0–1 범위의 스로틀·브레이크를 받습니다. 오프라인 시뮬레이터는 가속도를 스로틀에 비례하게 정의해 역변환이 정확했지만, CARLA에는 구동계·토크 곡선·공기저항이 있어 같은 명령이 더 작은 가속도를 냈습니다. 차량은 계획보다 계속 뒤처졌고, 위치 피드백이 포화되면서 속도 명령에 느린 톱니파가 생겼습니다.",
+      process: [
+        "종방향 제어기를 계획 가속도 피드포워드 + PID 피드백으로 구성해, 피드백은 모델 오차만 보정하게 했습니다.",
+        "재계획마다 속도 목표가 계단처럼 바뀌어 미분 킥이 생기던 문제를, 오차가 아닌 측정 속도를 미분하도록 바꿔 없앴습니다. 출력이 포화된 방향으로는 적분을 멈추는 조건부 적분으로 와인드업을 막았습니다.",
+        "캘리브레이션 스크립트로 Town04·Tesla Model 3에서 스로틀 0.3–0.9, 속도 6–27 m/s 구간을 실제 서버에 대고 스윕했습니다.",
+        "구름저항(상수)과 공기저항(v²)을 분리한 모델 a = k·throttle − (c₀ + c₂·v²)로 스로틀 맵을, a = −(c₀′ + k_b·brake)로 브레이크 맵을 피팅했습니다.",
+        "목표 가속도 → 페달 역변환과 페달 → 가속도 정방향 변환을 한 클래스에 두고, 오프라인 시뮬레이터도 같은 식을 쓰게 해 두 환경이 구조적으로 일치하도록 했습니다. 코스팅 근처 ±0.05 m/s² 데드밴드로 두 페달 사이 채터링도 막았습니다.",
+      ],
+      results: [
+        "스로틀 맵 a = 11.632·thr − (4.703 + 0.00363·v²), 잔차 RMS 0.481 m/s²",
+        "브레이크 맵 a = −(4.896 + 2.299·brk), 잔차 RMS 0.005 m/s²",
+        "독립된 두 실험에서 추정한 무페달 주행저항 상수가 4% 이내로 일치 (4.703 vs 4.896)",
+        "CARLA 속도 추종 RMSE 1.42 → 0.49 m/s (시나리오 s01)",
+      ],
+      lesson:
+        "종방향 동작을 검증하던 중 오프라인 시뮬레이터의 브레이크 게인이 −2.5 m/s²로 계획기·제어기 가정(−6.0)과 어긋나 있던 것도 찾았고, 고친 뒤 선행차 급제동 시나리오가 충돌에서 PASS로 바뀌었습니다. 페달맵은 가정하지 말고 대상 차량에서 측정해야 하며, 맵이 틀리면 피드백 제어기가 모델 오차를 보정하느라 실제 외란에 대응할 여유를 잃는다는 것을 배웠습니다.",
+    },
+  },
+  {
+    id: "line-tracer",
+    group: "work",
+    art: "linetracer",
+    kicker: "현대 NGV · 임베디드",
+    titleKo: "라즈베리파이 자율주행 라인트레이서",
+    titleEn: "Raspberry Pi Line Tracer",
+    oneLiner:
+      "카메라 인지부터 조향 제어까지 임베디드 보드에서 직접 구현하고, 이탈 원인을 실험으로 해결.",
+    bullets: ["카메라 인지 → 조향 제어", "카메라 위치 6케이스 실험"],
+    technologies: ["Raspberry Pi", "Linux", "Python", "OpenCV"],
+    metric: { value: "이탈 0", label: "카메라 위치 6케이스 실험 후 전 구간 안정" },
+    story: {
+      problem:
+        "라즈베리파이 위에서 카메라로 라인을 인식해 조향하는 소형 자율주행 차량을 만들었는데, 코스의 특정 구간에서 반복해서 라인을 이탈했습니다. 조향 제어의 문제인지 인지 입력의 문제인지부터 가려야 했습니다.",
+      process: [
+        "카메라 입력 → 라인 검출(OpenCV) → 조향 제어로 이어지는 처리 흐름을 Linux 임베디드 보드에서 구현했습니다.",
+        "이탈이 일어나는 구간의 카메라 영상을 분석해, 노면 반사와 차체 그림자가 라인 검출 품질을 떨어뜨린다는 것을 원인으로 찾았습니다.",
+        "제어 로직을 고치기 전에 입력 품질부터 개선하기로 하고, 카메라 장착 위치 6가지를 같은 코스에서 비교 실험했습니다.",
+        "6개 케이스 중 검출이 가장 안정적이었던 좌측 앞바퀴 위치를 채택했습니다.",
+      ],
+      results: [
+        "이탈하던 구간을 포함해 전 구간 이탈 0으로 안정 주행",
+        "증상(이탈)에서 원인(인지 품질)까지 영상 데이터로 좁혀 간 첫 차량 제어 경험",
+      ],
+      lesson:
+        "제어 출력이 이상해도 원인은 제어기 밖에 있을 수 있습니다. 센서 입력의 품질이 제어 성능의 상한을 정한다는 것을 배웠고, 이후 CARLA 프로젝트에서도 측정 신호를 그대로 믿지 않고 먼저 검증하는 습관으로 이어졌습니다.",
     },
   },
 
-  /* ---- Vehicle · Embedded ---- */
+  /* ---- Security (deep panels) ---- */
   {
-    id: "pedal-map-calibration",
+    id: "product-security-assessment",
     group: "security",
-    art: "pedalmap",
-    kicker: "종방향 제어 · 캘리브레이션",
-    titleKo: "종방향 페달맵 캘리브레이션",
-    titleEn: "Longitudinal Pedal-Map Calibration",
+    art: "pentest",
+    kicker: "3DLabs · 상용 제품 보안 진단",
+    titleKo: "상용 제품 인증·라이선스 취약점 진단",
+    titleEn: "Product Security Assessment",
     oneLiner:
-      "Town04·Model 3에서 스로틀 0.3–0.9, 6–27 m/s를 스윕해 가속도 명령 → 페달 맵을 실측 피팅.",
+      "관리자 인증정보 노출과 MAC Spoofing 라이선스 우회를 재현하고, TPM·DPAPI 기반 개선안까지 설계.",
     bullets: [
-      "a = k·pedal − (c₀ + c₂·v²) 모델 피팅",
-      "두 피팅의 주행 저항 상수가 4% 이내로 일치",
+      "소스코드 보안 리뷰 · 인증정보 추적",
+      "MAC Spoofing 라이선스 우회 재현",
+      "TPM·DPAPI 기반 개선안 도출",
     ],
-    technologies: ["Python", "CARLA", "NumPy"],
-    metric: { value: "0.005 m/s²", label: "브레이크 맵 피팅 잔차 RMS" },
+    technologies: [
+      "Source Code Review",
+      "Threat Modeling",
+      "Windows Security",
+      "TPM · DPAPI",
+    ],
+    metric: { value: "2건", label: "취약점 발견 → 조치 완료" },
+    story: {
+      problem:
+        "공공·연구기관에 납품되는 사내 상용 SW는 서버 검증이 없는 오프라인 환경에서 동작해, 제품이 혼자서 인증과 라이선스를 판단해야 했습니다. 그렇다면 판단 근거가 클라이언트 안에 남아 있을 것이라는 가설로 진단을 시작했습니다.",
+      process: [
+        "소스코드 보안 리뷰로 Admin 계정 인증정보와 해시값이 프로그램 내부에 노출될 수 있는 구조를 찾았습니다.",
+        "라이선스가 MAC Address라는 하드웨어 식별값 하나만 신뢰한다는 점을 확인했습니다.",
+        "인증정보가 탈취됐을 때의 권한 상승 경로를 정리하고, MAC Spoofing으로 라이선스 인증을 우회하는 시나리오와 라이선스 정보 복제를 직접 재현했습니다.",
+        "오프라인 제약을 고려해 TPM·DPAPI 같은 OS·하드웨어 기반 키 보호로 바꾸는 개선안과, 위협 모델링 기반 가이드를 작성했습니다.",
+      ],
+      results: [
+        "프로그램 내부 분석만으로 관리자 권한을 얻을 수 있던 경로를 배포 전에 제거",
+        "하드웨어 식별값 하나만 믿는 방식의 한계를 재현 가능한 형태로 제시하고, 수정 후 같은 시나리오가 더 이상 성립하지 않음을 재확인",
+      ],
+      lesson:
+        "외부 검증 없이 혼자 판단하는 장치는, 그 판단 근거를 공격자도 손에 쥐고 있다고 가정해야 합니다. 키와 인증 정보는 소프트웨어가 아니라 하드웨어 신뢰 기반에 둬야 한다는 원칙을 직접 확인했고, 차량 ECU가 HSM에 키를 두는 것도 같은 이유라고 이해하고 있습니다.",
+    },
+    note: "회사 제품 정보 보호를 위해 제품명과 상세 절차, 코드는 공개하지 않고 진단 구조만 일반화해 기술했습니다.",
   },
   {
-    id: "cpp-sensor-models",
+    id: "metamask-bug-bounty",
     group: "security",
+    art: "authz",
+    kicker: "Bug Bounty · HackerOne",
+    titleKo: "MetaMask 취약점 발견 · 보상 획득",
+    titleEn: "Bug Bounty · MetaMask (HackerOne)",
+    oneLiner:
+      "글로벌 Web3 지갑의 오픈소스 코드베이스를 감사해 찾은 취약점이 유효로 인정.",
+    bullets: [
+      "오픈소스 코드베이스 소스코드 감사",
+      "로컬 재현 검증 · PoC 작성",
+      "HackerOne 책임공개 → 보상 획득",
+    ],
+    technologies: ["Source Code Audit", "Web3 / Wallet", "PoC", "HackerOne"],
+    metric: { value: "Bounty", label: "취약점 1건 유효 인정 · 2026.09" },
+    story: {
+      problem:
+        "전 세계 수천만 명이 쓰는 Web3 지갑 MetaMask의 공개 버그바운티(HackerOne)에 참여했습니다. 코드베이스가 방대해서, 공개된 범위 안에서 어디부터 볼지를 먼저 정해야 했습니다.",
+      process: [
+        "사용자 자산과 직접 맞닿는 처리 경로부터 범위를 좁혀 소스코드를 감사했습니다.",
+        "보안 로직과 권한·신뢰 경계를 코드 수준에서 추적해, 입력이 검증 없이 신뢰되는 지점과 예외 경로를 후보로 정리했습니다.",
+        "의심되는 동작을 로컬 환경에서 반복 재현해 발생 조건을 좁히고, 제3자가 그대로 따라 할 수 있는 PoC로 정리했습니다.",
+        "영향도 분석과 완화 방향을 담은 기술 보고서를 제출하고, 이후 보완 요청까지 대응했습니다.",
+      ],
+      results: [
+        "제보한 취약점 1건이 유효로 인정되어 HackerOne 버그바운티 보상 획득 (2026.09)",
+        "제보 → 재현 → 보고 → 보완 대응까지 책임공개(Responsible Disclosure) 절차 전 과정 경험",
+      ],
+      lesson:
+        "취약점은 기능 한가운데가 아니라 신뢰 경계에서 생깁니다. 외부 입력이 어디서 검증 없이 신뢰되는지를 먼저 보는 관점은, 통신·센서·무선 업데이트로 외부와 연결된 SDV 제어 SW에도 그대로 적용된다고 생각합니다.",
+    },
+    note: "상세 공격 절차와 PoC 코드는 책임공개(Responsible Disclosure) 절차에 따라 공개하지 않습니다.",
+  },
+
+  /* ---- Vehicle · Embedded & Foundation (cards) ---- */
+  {
+    id: "cpp-sensor-models",
+    group: "embedded",
     art: "sensorfx",
-    kicker: "C++ · ROS 2",
+    kicker: "개인 프로젝트 · C++ · ROS 2",
     titleKo: "C++ 센서 모델 · ROS 2 노드",
     titleEn: "C++ Sensor Models",
     oneLiner:
@@ -108,20 +237,6 @@ export const deckItems: DeckItem[] = [
     technologies: ["C++", "ROS 2", "gtest", "CMake"],
     metric: { value: "52.4M pts/s", label: "라이다 드롭아웃 처리량" },
   },
-  {
-    id: "line-tracer",
-    group: "security",
-    art: "linetracer",
-    kicker: "현대 NGV · 임베디드",
-    titleKo: "라즈베리파이 자율주행 라인트레이서",
-    titleEn: "Raspberry Pi Line Tracer",
-    oneLiner: "카메라 인지부터 조향 제어까지 임베디드 보드에서 직접 구현.",
-    bullets: ["카메라 인지 → 조향 제어", "카메라 위치 6케이스 실험"],
-    technologies: ["Raspberry Pi", "Linux", "Python", "OpenCV"],
-    metric: { value: "이탈 0", label: "6케이스 실험 후 전 구간 안정" },
-  },
-
-  /* ---- Engineering Foundation ---- */
   {
     id: "directx-rendering-engine",
     group: "embedded",
@@ -159,18 +274,5 @@ export const deckItems: DeckItem[] = [
     ],
     technologies: ["C++", "C#", "P/Invoke", "GDAL"],
     metric: { value: "특허", label: "2026.07 특허결정 · 공동발명자" },
-  },
-  {
-    id: "product-security-assessment",
-    group: "embedded",
-    art: "pentest",
-    kicker: "3DLabs · 사이버보안",
-    titleKo: "제품 인증·라이선스 취약점 진단",
-    titleEn: "Product Security Assessment",
-    oneLiner:
-      "관리자 인증정보 노출과 MAC Spoofing 라이선스 우회를 재현하고 TPM·DPAPI 기반 개선안 도출.",
-    bullets: ["소스코드 보안 리뷰", "MetaMask 버그바운티 유효 인정 (HackerOne)"],
-    technologies: ["Threat Modeling", "Windows Security", "TPM · DPAPI"],
-    metric: { value: "2건", label: "제품 취약점 발견 → 조치" },
   },
 ];
