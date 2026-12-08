@@ -10,8 +10,14 @@ export const techStack: TechLogo[] = [
   { name: "Visual Studio", src: "/logos/visualstudio.svg" },
 ];
 
-/** Vehicle / simulation stack without common brand logos — shown as text. */
-export const techStackMore = ["CARLA", "ROS 2", "gtest", "Docker", "Linux"];
+/** Vehicle / simulation stack, shown as tiles after the core stack. */
+export const techStackMore: TechLogo[] = [
+  { name: "CARLA", src: "/logos/carla.svg" },
+  { name: "ROS 2", src: "/logos/ros.svg" },
+  { name: "gtest", src: "/logos/gtest.svg" },
+  { name: "Docker", src: "/logos/docker.svg" },
+  { name: "Linux", src: "/logos/linux.svg" },
+];
 
 export const skills: SkillGroups = {
   languages: ["C++", "Python", "C#", "SQL", "Shell"],

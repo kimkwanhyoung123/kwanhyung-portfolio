@@ -7,7 +7,7 @@ export const experience: ExperienceEntry[] = [
     tabLabel: "경북대학교",
     role: "경북대학교 자동차공학 학사",
     period: "2016 ~ 2020",
-    bullets: ["자동차공학을 전공했습니다."],
+    bullets: ["자동차공학부 지능형자동차 전공"],
   },
   {
     id: "geospatial-academy",
