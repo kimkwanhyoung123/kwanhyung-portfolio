@@ -180,18 +180,6 @@ export const deckItems: DeckItem[] = [
     },
   },
   {
-    id: "line-tracer",
-    group: "embedded",
-    art: "linetracer",
-    kicker: "현대 NGV · 임베디드 · IoT",
-    titleKo: "라즈베리파이 자율주행 라인트레이서",
-    titleEn: "Raspberry Pi Line Tracer",
-    oneLiner: "Linux 임베디드 보드에서 센서 입력과 제어 흐름을 다룬 경험.",
-    bullets: ["카메라 인지 → 조향 제어", "카메라 위치 6케이스 실험"],
-    technologies: ["Raspberry Pi", "Linux", "Python", "OpenCV"],
-    metric: { value: "이탈 0", label: "6케이스 실험 후 전 구간 안정" },
-  },
-  {
     id: "data-management-module",
     group: "embedded",
     art: "erd",
