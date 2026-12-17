@@ -240,7 +240,7 @@ export const deckItems: DeckItem[] = [
     titleKo: "상용 제품 인증·라이선스 취약점 진단",
     titleEn: "Product Security Assessment",
     oneLiner:
-      "관리자 인증정보 노출과 MAC Spoofing 라이선스 우회를 재현하고, TPM·DPAPI 기반 개선안까지 설계.",
+      "관리자 인증정보 노출과 MAC Spoofing 라이선스 우회를 재현하고 TPM·DPAPI 기반 개선안을 설계해, 2건 모두 조치 완료.",
     bullets: [
       "소스코드 보안 리뷰 · 인증정보 추적",
       "MAC Spoofing 라이선스 우회 재현",
@@ -264,7 +264,7 @@ export const deckItems: DeckItem[] = [
       ],
       results: [
         "프로그램 내부 분석만으로 관리자 권한을 얻을 수 있던 경로를 배포 전에 제거",
-        "하드웨어 식별값 하나만 믿는 방식의 한계를 재현 가능한 형태로 제시하고, 수정 후 같은 시나리오가 더 이상 성립하지 않음을 재확인",
+        "MAC Address 하나만 믿던 라이선스 우회 경로도 조치 완료, 수정 후 같은 시나리오가 더 이상 성립하지 않음을 재확인",
       ],
       lesson:
         "외부 검증 없이 혼자 판단하는 장치는, 그 판단 근거를 공격자도 손에 쥐고 있다고 가정해야 합니다. 키와 인증 정보는 소프트웨어가 아니라 하드웨어 신뢰 기반에 둬야 한다는 원칙을 직접 확인했고, 차량 ECU가 HSM에 키를 두는 것도 같은 이유라고 이해하고 있습니다.",
