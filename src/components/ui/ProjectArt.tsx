@@ -488,37 +488,33 @@ function Authz() {
 
 /* ---- 8. CTF ranking + solve flow ---- */
 function Ctf() {
-  const rows: [string, string, string, boolean][] = [
-    ["26", "h4ck3rz", "3120", false],
-    ["27", "0xdead", "3080", false],
-    ["28", "kwan (me)", "3010", true],
-    ["29", "nullbyte", "2990", false],
-    ["30", "s3gfault", "2870", false],
+  // 실제 대회 결과(public/images/ctf/ctf-result-masked.png)에 있는 값만 사용
+  const rows: [string, string][] = [
+    ["참가 형식", "개인전"],
+    ["분야", "Crypto"],
+    ["해결 문제", "4 / 4"],
+    ["점수", "1302 pts"],
   ];
   return (
-    <Base label="CTF 순위 · 풀이 흐름">
+    <Base label="CTF 결과 · 풀이 흐름">
       <text x="30" y="42" fontFamily={UI} fontSize="11" fontWeight="700" fill={TXT}>
-        Scoreboard
+        Dreamhack CTF Season 8 Round #4
       </text>
-      <text x="266" y="42" textAnchor="end" fontFamily={MONO} fontSize="9" fill={MUT}>
-        307 teams
+      <rect x="30" y="56" width="240" height="56" rx="6" fill="rgba(72,214,196,0.1)" stroke={AC} strokeWidth="1.4" />
+      <text x="42" y="89" fontFamily={UI} fontSize="10" fontWeight="700" fill={AC}>
+        최종 순위
       </text>
-      <g fontFamily={UI} fontSize="8.5" fill={DIM}>
-        <text x="34" y="62">RANK</text>
-        <text x="86" y="62">TEAM</text>
-        <text x="262" y="62" textAnchor="end">SCORE</text>
-      </g>
-      {rows.map(([r, team, score, me], i) => (
-        <g key={r}>
-          <rect x="30" y={70 + i * 30} width="240" height="26" rx="5" fill={me ? "rgba(72,214,196,0.1)" : FILL} stroke={me ? AC : LINE} strokeWidth={me ? 1.4 : 1} />
-          <text x="42" y={87 + i * 30} fontFamily={MONO} fontSize="10" fontWeight={me ? "700" : "400"} fill={me ? AC : TXT}>
-            #{r}
+      <text x="258" y="91" textAnchor="end" fontFamily={UI} fontSize="17" fontWeight="700" fill={AC}>
+        28위 / 307명
+      </text>
+      {rows.map(([label, value], i) => (
+        <g key={label}>
+          <rect x="30" y={120 + i * 26} width="240" height="22" rx="5" fill={FILL} stroke={LINE} />
+          <text x="42" y={135 + i * 26} fontFamily={UI} fontSize="10" fill={MUT}>
+            {label}
           </text>
-          <text x="86" y={87 + i * 30} fontFamily={UI} fontSize="10" fontWeight={me ? "700" : "400"} fill={me ? AC : TXT}>
-            {team}
-          </text>
-          <text x="258" y={87 + i * 30} textAnchor="end" fontFamily={MONO} fontSize="10" fill={me ? AC : MUT}>
-            {score}
+          <text x="258" y={135 + i * 26} textAnchor="end" fontFamily={UI} fontSize="10" fill={TXT}>
+            {value}
           </text>
         </g>
       ))}
